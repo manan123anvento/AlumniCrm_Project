@@ -1,5 +1,7 @@
 from app.interface import BaseEnricher
 from app.impl.grok_enricher import GrokEnricher
+from app.impl.pdl_enricher import PDLPersonEnricher
+from app.impl.apollo_enricher import ApolloEnricher
 
 class EnricherFactory:
     """
@@ -9,8 +11,9 @@ class EnricherFactory:
     def get_enricher(provider_type: str) -> BaseEnricher:
         if provider_type.lower() == "grok":
             return GrokEnricher()
-        # You can easily add more here:
-        # elif provider_type == "exa":
-        #     return ExaEnricher()
+        elif provider_type == "apollo":
+            return ApolloEnricher()
+        elif provider_type == "pdl":
+            return PDLPersonEnricher()
         else:
             raise ValueError(f"Unknown provider type: {provider_type}")

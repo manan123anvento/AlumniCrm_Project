@@ -1,7 +1,8 @@
 import pandas as pd
 import io
-from fastapi import FastAPI, UploadFile, File, BackgroundTasks, HTTPException, Query
-from fastapi.responses import StreamingResponse
+import asyncio
+from fastapi import FastAPI, UploadFile, File, HTTPException
+from typing import List, Dict, Any
 from dotenv import load_dotenv
 
 from app.factory import EnricherFactory
@@ -10,51 +11,108 @@ load_dotenv()
 
 app = FastAPI(title="Alumni Enrichment Factory API")
 
+# --- HELPER: Normalize Data for JSON Output ---
+def normalize_provider_data(data: Any) -> Dict[str, Any]:
+    """
+    Converts raw API response (List or Dict) into a standard format 
+    for the frontend.
+    """
+    if isinstance(data, list):
+        if not data:
+            return {"status": "error", "message": "Empty list returned"}
+        # Assume first item is the primary record
+        main_record = data[0] if isinstance(data[0], dict) else {}
+        if "error" in main_record:
+             return {"status": "error", "message": main_record['error']}
+        
+        # Merge the list into a 'raw_records' key if needed, or just extract fields
+        extracted = extract_fields(main_record)
+        extracted["status"] = "success"
+        return extracted
+
+    elif isinstance(data, dict):
+        if "error" in data:
+            return {"status": "error", "message": data['error']}
+        
+        # Check if wrapped in 'records'
+        records = data.get("records", [])
+        main_record = records[0] if records and isinstance(records, list) else data
+        
+        extracted = extract_fields(main_record)
+        extracted["status"] = "success"
+        return extracted
+    
+    return {"status": "error", "message": "Unknown data format"}
+
+def extract_fields(record: Dict) -> Dict:
+    """Extracts only the fields we care about for the frontend card."""
+    # Handle tech stack which might be a list or string
+    stack = record.get('stack', [])
+    if isinstance(stack, list):
+        stack = ", ".join([str(s) for s in stack])
+        
+    return {
+        "role": record.get('role') or record.get('job_title') or "N/A",
+        "company": record.get('company') or record.get('job_company_name') or "N/A",
+        "location": record.get('location') or record.get('job_location_name') or "N/A",
+        "linkedin": record.get('linkedin_url') or "N/A",
+        "summary": record.get('summary', "N/A"),
+        "tech_stack": str(stack)
+    }
+
+# --- MAIN ENDPOINT ---
 @app.post("/enrich")
-async def enrich_csv(
-    file: UploadFile = File(...),
-    provider: str = Query("grok", description="Provider to use: 'grok', 'mock', etc.")
-):
+async def enrich_json(file: UploadFile = File(...)) -> List[Dict[str, Any]]:
+    # 1. Setup Enrichers
     try:
-        enricher = EnricherFactory.get_enricher(provider)
+        grok = EnricherFactory.get_enricher("grok")
+        pdl = EnricherFactory.get_enricher("pdl") 
+        apollo = EnricherFactory.get_enricher("apollo")      
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=f"Config Error: {str(e)}")
 
     if not file.filename.endswith('.csv'):
-        raise HTTPException(status_code=400, detail="Invalid file type. Please upload a CSV.")
+        raise HTTPException(status_code=400, detail="Invalid file. Please upload CSV.")
     
+    # 2. Read Input
     content = await file.read()
     df = pd.read_csv(io.BytesIO(content))
+    rows = df.to_dict(orient="records")
     
-    enriched_results = []
+    final_response = []
     
-    rows_to_process = df.to_dict(orient="records")
-    
-    for row in rows_to_process:
-        data = await enricher.enrich_profile(row)
-        
-        clean_row = row.copy()
-        if "error" not in data:
-            clean_row['New_Role'] = data.get('role', 'N/A')
-            clean_row['New_Company'] = data.get('company', 'N/A')
-            clean_row['Tech_Stack'] = ", ".join(data.get('stack', []))
-            clean_row['Summary'] = data.get('summary', 'N/A')
-        else:
-            clean_row['Enrichment_Error'] = data['error']
-            
-        enriched_results.append(clean_row)
+    # 3. Process Rows
+    for row in rows:
+        # Construct a display name
+        full_name = f"{row.get('First_Name', '')} {row.get('Last_Name', '')}".strip()
+        if not full_name:
+            full_name = row.get('Name', 'Unknown Alumni')
 
-    output_df = pd.DataFrame(enriched_results)
-    stream = io.StringIO()
-    output_df.to_csv(stream, index=False)
-    
-    response = StreamingResponse(
-        iter([stream.getvalue()]),
-        media_type="text/csv"
-    )
-    response.headers["Content-Disposition"] = "attachment; filename=enriched_alumni.csv"
-    
-    return response
+        # Run concurrent enrichment
+        grok_res, pdl_res, apollo_res = await asyncio.gather(
+            grok.enrich_profile(row),
+            pdl.enrich_profile(row),
+            apollo.enrich_profile(row)
+        )
+        
+        # Build the JSON Object for this Alumni
+        alumni_card = {
+            "meta": {
+                "id": row.get("Alumni_ID", "N/A"),
+                "name": full_name,
+                "grad_year": row.get("Grad_Year", "N/A"),
+                "original_company": row.get("Company", "N/A")
+            },
+            "enrichment": {
+                "Grok": normalize_provider_data(grok_res),
+                "PeopleDataLabs": normalize_provider_data(pdl_res),
+                "Apollo": normalize_provider_data(apollo_res)
+            }
+        }
+        
+        final_response.append(alumni_card)
+
+    return final_response
 
 if __name__ == "__main__":
     import uvicorn
