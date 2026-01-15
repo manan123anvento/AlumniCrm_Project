@@ -59,7 +59,7 @@ class ApolloEnricher(BaseEnricher):
         payload = {
             "q_keywords": name,
             "include_similar_titles": False,
-            "per_page": 1  # Corrected from 1 to 10 to fetch multiple matches
+            "per_page": 10  # Corrected from 1 to 10 to fetch multiple matches
         }
         async with httpx.AsyncClient() as client:
             try:

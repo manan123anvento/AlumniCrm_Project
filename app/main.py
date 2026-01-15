@@ -12,38 +12,6 @@ load_dotenv()
 app = FastAPI(title="Alumni Enrichment Factory API")
 
 # --- HELPER: Normalize Data for JSON Output ---
-def normalize_provider_data(data: Any) -> Dict[str, Any]:
-    """
-    Converts raw API response (List or Dict) into a standard format 
-    for the frontend.
-    """
-    if isinstance(data, list):
-        if not data:
-            return {"status": "error", "message": "Empty list returned"}
-        # Assume first item is the primary record
-        main_record = data[0] if isinstance(data[0], dict) else {}
-        if "error" in main_record:
-             return {"status": "error", "message": main_record['error']}
-        
-        # Merge the list into a 'raw_records' key if needed, or just extract fields
-        extracted = extract_fields(main_record)
-        extracted["status"] = "success"
-        return extracted
-
-    elif isinstance(data, dict):
-        if "error" in data:
-            return {"status": "error", "message": data['error']}
-        
-        # Check if wrapped in 'records'
-        records = data.get("records", [])
-        main_record = records[0] if records and isinstance(records, list) else data
-        
-        extracted = extract_fields(main_record)
-        extracted["status"] = "success"
-        return extracted
-    
-    return {"status": "error", "message": "Unknown data format"}
-
 def extract_fields(record: Dict) -> Dict:
     """Extracts only the fields we care about for the frontend card."""
     # Handle tech stack which might be a list or string
@@ -52,6 +20,7 @@ def extract_fields(record: Dict) -> Dict:
         stack = ", ".join([str(s) for s in stack])
         
     return {
+        "status": "success",
         "role": record.get('role') or record.get('job_title') or "N/A",
         "company": record.get('company') or record.get('job_company_name') or "N/A",
         "location": record.get('location') or record.get('job_location_name') or "N/A",
@@ -59,6 +28,40 @@ def extract_fields(record: Dict) -> Dict:
         "summary": record.get('summary', "N/A"),
         "tech_stack": str(stack)
     }
+
+def normalize_provider_data(data: Any) -> List[Dict[str, Any]]:
+    """
+    Converts raw API response into a LIST of standard formats 
+    for the frontend. Returns all available matches.
+    """
+    results = []
+
+    # Case 1: Data is a List (e.g., Apollo returns a list of profiles)
+    if isinstance(data, list):
+        for record in data:
+            if isinstance(record, dict):
+                if "error" in record:
+                    results.append({"status": "error", "message": record['error']})
+                else:
+                    results.append(extract_fields(record))
+
+    # Case 2: Data is a Dict (e.g., Grok/PDL return {"records": [...]})
+    elif isinstance(data, dict):
+        if "error" in data:
+            results.append({"status": "error", "message": data['error']})
+        else:
+            records = data.get("records", [])
+            if not records:
+                # Fallback if the dict itself is a single record
+                results.append(extract_fields(data))
+            else:
+                for record in records:
+                    results.append(extract_fields(record))
+    
+    if not results:
+        return [{"status": "error", "message": "No records found"}]
+        
+    return results
 
 # --- MAIN ENDPOINT ---
 @app.post("/enrich")
