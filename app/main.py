@@ -2,6 +2,7 @@ import pandas as pd
 import io
 import asyncio
 from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Dict, Any
 from dotenv import load_dotenv
 
@@ -10,6 +11,14 @@ from app.factory import EnricherFactory
 load_dotenv() 
 
 app = FastAPI(title="Alumni Enrichment Factory API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # For production, change "*" to your S3 bucket URL
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # --- HELPER: Normalize Data for JSON Output ---
 def extract_fields(record: Dict) -> Dict:
