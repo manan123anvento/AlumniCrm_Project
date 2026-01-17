@@ -1,6 +1,8 @@
-playwright
 python-dotenv
-pandas
-chromium
 fastapi
 uvicorn
+python-multipart
+httpx
+mangum
+pandas
+streamlit
