@@ -2,7 +2,7 @@ from app.interface import BaseEnricher
 from app.impl.grok_enricher import GrokEnricher
 from app.impl.pdl_enricher import PDLPersonEnricher
 from app.impl.apollo_enricher import ApolloEnricher
-
+from app.impl.apify_enricher import ApifyEnricher
 class EnricherFactory:
     """
     Factory Class: Creates the specific Enricher instance based on input type.
@@ -15,5 +15,7 @@ class EnricherFactory:
             return ApolloEnricher()
         elif provider_type == "pdl":
             return PDLPersonEnricher()
+        elif provider_type == "apify":
+            return ApifyEnricher()
         else:
             raise ValueError(f"Unknown provider type: {provider_type}")
