@@ -2,8 +2,11 @@ import pandas as pd
 import io
 import asyncio
 from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Dict, Any
 from dotenv import load_dotenv
+from mangum import Mangum
 
 from app.factory import EnricherFactory
 
@@ -75,7 +78,37 @@ def extract_fields(record: Dict) -> Dict:
         "tech_stack": tech_string
     }
 
-# --- MAIN ENDPOINT ---
+def normalize_provider_data(data: Any) -> List[Dict[str, Any]]:
+    """
+    Converts raw API response into a LIST of standard formats 
+    for the frontend. Returns all available matches.
+    """
+    results = []
+
+    if isinstance(data, list):
+        for record in data:
+            if isinstance(record, dict):
+                if "error" in record:
+                    results.append({"status": "error", "message": record['error']})
+                else:
+                    results.append(extract_fields(record))
+
+    elif isinstance(data, dict):
+        if "error" in data:
+            results.append({"status": "error", "message": data['error']})
+        else:
+            records = data.get("records", [])
+            if not records:
+                results.append(extract_fields(data))
+            else:
+                for record in records:
+                    results.append(extract_fields(record))
+    
+    if not results:
+        return [{"status": "error", "message": "No records found"}]
+        
+    return results
+
 @app.post("/enrich")
 async def enrich_json(file: UploadFile = File(...)) -> List[Dict[str, Any]]:
     try:
@@ -98,8 +131,6 @@ async def enrich_json(file: UploadFile = File(...)) -> List[Dict[str, Any]]:
         full_name = f"{row.get('First_Name', '')} {row.get('Last_Name', '')}".strip()
         if not full_name:
             full_name = row.get('Name', 'Unknown Alumni')
-
-        # Run concurrent enrichment
         grok_res, pdl_res, apollo_res = await asyncio.gather(
             grok.enrich_profile(row),
             pdl.enrich_profile(row),
@@ -123,7 +154,9 @@ async def enrich_json(file: UploadFile = File(...)) -> List[Dict[str, Any]]:
         
         final_response.append(alumni_card)
 
-    return final_response
+    return JSONResponse(content=final_response, headers={"Access-Control-Allow-Origin": "*"})
+
+handler = Mangum(app)
 
 if __name__ == "__main__":
     import uvicorn

@@ -16,29 +16,32 @@ with st.sidebar:
     enrich_btn = st.button("🚀 Enrich Profiles", type="primary", disabled=not uploaded_file)
 
 # --- HELPER: CARD RENDERER ---
-def render_provider_card(name, data):
-    """Renders a single provider's data column."""
-    status_color = "🟢" if data.get("status") == "success" else "🔴"
+def render_provider_results(name, results_list):
+    """Renders all data cards for a single provider."""
+    st.markdown(f"### {name} ({len(results_list)} matches)")
     
-    with st.container(border=True):
-        st.markdown(f"### {status_color} {name}")
-        if data.get("status") == "success":
-            st.markdown(f"**Role:** {data.get('role')}")
-            st.markdown(f"**Company:** {data.get('company')}")
-            st.markdown(f"**Location:** {data.get('location')}")
-            
-            if data.get('linkedin') != "N/A":
-                st.markdown(f"[LinkedIn Profile]({data.get('linkedin')})")
-            
-            with st.expander("Tech Stack & Summary"):
-                st.caption(f"**Stack:** {data.get('tech_stack')}")
-                st.write(data.get('summary'))
-        else:
-            st.error(f"Error: {data.get('message')}")
+    for idx, data in enumerate(results_list):
+        status_color = "✅" if data.get("status") == "success" else "❌"
+        
+        with st.container(border=True):
+            st.markdown(f"**Match #{idx + 1} {status_color}**")
+            if data.get("status") == "success":
+                st.markdown(f"**Role:** {data.get('role')}")
+                st.markdown(f"**Company:** {data.get('company')}")
+                st.markdown(f"**Location:** {data.get('location')}")
+                
+                if data.get('linkedin') != "N/A":
+                    st.markdown(f"[LinkedIn Profile]({data.get('linkedin')})")
+                
+                with st.expander("Tech Stack & Summary"):
+                    st.caption(f"**Stack:** {data.get('tech_stack')}")
+                    st.write(data.get('summary'))
+            else:
+                st.error(f"Error: {data.get('message')}")
 
 # --- MAIN LOGIC ---
 if enrich_btn and uploaded_file:
-    with st.spinner("🔍 Fetching data from multiple providers..."):
+    with st.spinner("⏳ Fetching data from multiple providers..."):
         try:
             # 1. Send Request
             uploaded_file.seek(0)
@@ -62,11 +65,11 @@ if enrich_btn and uploaded_file:
                     col1, col2, col3 = st.columns(3)
                     
                     with col1:
-                        render_provider_card("Grok AI", enrichment['Grok'])
+                        render_provider_results("Grok AI", enrichment['Grok'])
                     with col2:
-                        render_provider_card("PeopleDataLabs", enrichment['PeopleDataLabs'])
+                        render_provider_results("PeopleDataLabs", enrichment['PeopleDataLabs'])
                     with col3:
-                        render_provider_card("Apollo", enrichment['Apollo'])
+                        render_provider_results("Apollo", enrichment['Apollo'])
 
                     # Allow raw JSON inspection for debugging
                     with st.expander("View Raw JSON"):

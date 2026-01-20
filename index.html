@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Data Enrichment</title>
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --primary: #FF4B4B;
+            /* Streamlit Red/Pink matches */
+            --bg: #f0f2f6;
+            --card-bg: #ffffff;
+            --text: #31333F;
+        }
+
+        body {
+            font-family: sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header & Input */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .upload-section {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        input[type="file"] {
+            margin: 10px 0;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Results Grid */
+        .alumni-card {
+            margin-top: 30px;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+        }
+
+        .meta-info {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .meta-sub {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: normal;
+        }
+
+        .providers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Individual Provider Card */
+        .provider-card {
+            background: var(--card-bg);
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .provider-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        /* Status Indicators */
+        .status-success {
+            color: green;
+        }
+
+        .status-error {
+            color: red;
+        }
+
+        /* Stack Text */
+        .tech-stack {
+            font-size: 0.85em;
+            background: #eee;
+            padding: 5px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        /* Loading Spinner */
+        #loading {
+            display: none;
+            margin-top: 20px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .providers-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>雌 Alumni Data Enrichment</h1>
+            <p>Serverless Client for Grok, PDL, and Apollo</p>
+        </header>
+
+        <div class="upload-section">
+            <h3>Upload CSV</h3>
+            <input type="file" id="csvFile" accept=".csv">
+            <br><br>
+            <button id="enrichBtn" onclick="processFile()">噫 Enrich Profiles</button>
+            <div id="loading">剥 Processing... This may take a moment.</div>
+            <div id="errorMsg" style="color: red; margin-top: 10px;"></div>
+        </div>
+
+        <div id="resultsArea">
+        </div>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT LOGIC ---
+
+        // 1. CONFIGURATION
+        // REPLACE THIS URL with your actual Backend URL (Lambda/Render)
+        const API_URL = "https://mrspivaahjiimnmr6uz2nmj3fa0evfos.lambda-url.ap-south-1.on.aws/enrich";
+
+        async function processFile() {
+            const fileInput = document.getElementById('csvFile');
+            const file = fileInput.files[0];
+            const btn = document.getElementById('enrichBtn');
+            const loading = document.getElementById('loading');
+            const errorMsg = document.getElementById('errorMsg');
+            const resultsArea = document.getElementById('resultsArea');
+
+            // Validation
+            if (!file) {
+                errorMsg.innerText = "Please select a file first.";
+                return;
+            }
+
+            // Reset UI
+            errorMsg.innerText = "";
+            resultsArea.innerHTML = "";
+            btn.disabled = true;
+            loading.style.display = "block";
+
+            // Prepare Data
+            const formData = new FormData();
+            formData.append("file", file);
+
+            try {
+                // 2. CALL THE API
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server Error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                renderResults(data);
+
+            } catch (err) {
+                console.error(err);
+                errorMsg.innerText = "Error: " + err.message + ". Check if backend is running and CORS is enabled.";
+            } finally {
+                loading.style.display = "none";
+                btn.disabled = false;
+            }
+        }
+
+        function renderResults(alumniList) {
+            const container = document.getElementById('resultsArea');
+
+            if (alumniList.length === 0) {
+                container.innerHTML = "<p>No results found.</p>";
+                return;
+            }
+
+            alumniList.forEach(alumni => {
+                const meta = alumni.meta;
+                const enrich = alumni.enrichment;
+
+                // Create Main Card HTML
+                const html = `
+                <div class="alumni-card">
+                    <div class="meta-info">
+                        側 ${meta.name} <span class="meta-sub">(Class of ${meta.grad_year})</span>
+                    </div>
+                    <div style="margin-bottom:15px; color:#555;">Original: ${meta.original_company} | ID: ${meta.id}</div>
+                    
+                    <div class="providers-grid">
+                        ${renderProviderColumn("Grok AI", enrich.Grok)}
+                        ${renderProviderColumn("PeopleDataLabs", enrich.PeopleDataLabs)}
+                        ${renderProviderColumn("Apollo", enrich.Apollo)}
+                    </div>
+                </div>
+            `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function renderProviderColumn(name, records) {
+            // Handle empty or error cases
+            if (!records || records.length === 0) return `<div class="provider-card"><strong>${name}</strong><br>No Data</div>`;
+
+            let cardsHtml = "";
+
+            // Ensure we are iterating a list (handling normalization)
+            const list = Array.isArray(records) ? records : [records];
+
+            list.forEach((rec, index) => {
+                const isSuccess = rec.status === "success";
+                const statusIcon = isSuccess ? "泙" : "閥";
+
+                if (!isSuccess) {
+                    cardsHtml += `<div style="color:red; font-size:0.9em;">Error: ${rec.message}</div>`;
+                    return;
+                }
+
+                cardsHtml += `
+                <div style="background:#f9f9f9; padding:10px; margin-bottom:10px; border-radius:5px;">
+                    <div style="font-weight:bold; font-size:0.9em;">Match #${index + 1}</div>
+                    <div><strong>Role:</strong> ${rec.role}</div>
+                    <div><strong>Company:</strong> ${rec.company}</div>
+                    ${rec.linkedin !== "N/A" ? `<a href="${rec.linkedin}" target="_blank">LinkedIn</a>` : ""}
+                    <details style="margin-top:5px;">
+                        <summary style="cursor:pointer; font-size:0.8em; color:blue;">Show Details</summary>
+                        <p style="font-size:0.8em; margin-top:5px;">${rec.summary}</p>
+                        <div class="tech-stack">${rec.tech_stack || "No Stack"}</div>
+                    </details>
+                </div>
+            `;
+            });
+
+            return `
+            <div class="provider-card">
+                <div class="provider-title">${name}</div>
+                ${cardsHtml}
+            </div>
+        `;
+        }
+    </script>
+
+</body>
+
+</html>

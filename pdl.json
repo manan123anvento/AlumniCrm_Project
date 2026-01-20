@@ -1,0 +1,470 @@
+--- FOUND 1 PERSON(S) ---
+
+>>> RECORD 1: VIMAL KAPUR (honeywell) <<<
+{
+    "id": "ZwZ8awopBdbvZJvSUUiAPg_0000",
+    "full_name": "vimal kapur",
+    "first_name": "vimal",
+    "middle_initial": null,
+    "middle_name": null,
+    "last_initial": "k",
+    "last_name": "kapur",
+    "sex": "male",
+    "birth_year": null,
+    "birth_date": null,
+    "linkedin_url": "linkedin.com/in/vimalkapur",
+    "linkedin_username": "vimalkapur",
+    "linkedin_id": "46445482",
+    "headline": "Chairman and Chief Executive Officer of Honeywell",
+    "facebook_url": null,
+    "facebook_username": null,
+    "facebook_id": null,
+    "twitter_url": null,
+    "twitter_username": null,
+    "github_url": null,
+    "github_username": null,
+    "work_email": "vimal.kapur@honeywell.com",
+    "personal_emails": [],
+    "recommended_personal_email": null,
+    "mobile_phone": null,
+    "industry": "computer software",
+    "job_title": "chairman and chief executive officer",
+    "job_title_role": "operations",
+    "job_title_sub_role": "executive",
+    "job_title_class": "general_and_administrative",
+    "job_title_levels": [],
+    "job_company_id": "EkStmveB2JsoSmXxdD0lewcvBbrK",
+    "job_company_name": "honeywell",
+    "job_company_website": "honeywell.com",
+    "job_company_size": "10001+",
+    "job_company_founded": null,
+    "job_company_industry": "electrical/electronic manufacturing",
+    "job_company_linkedin_url": "linkedin.com/company/honeywell",
+    "job_company_linkedin_id": "1344",
+    "job_company_facebook_url": "facebook.com/honeywell",
+    "job_company_twitter_url": "twitter.com/honeywell",
+    "job_company_type": "public",
+    "job_company_ticker": "hon",
+    "job_company_location_name": "charlotte, north carolina, united states",
+    "job_company_location_locality": "charlotte",
+    "job_company_location_metro": "charlotte, north carolina",
+    "job_company_location_region": "north carolina",
+    "job_company_location_geo": "35.16,-80.82",
+    "job_company_location_street_address": null,
+    "job_company_location_address_line_2": null,
+    "job_company_location_postal_code": "28202",
+    "job_company_location_country": "united states",
+    "job_company_location_continent": "north america",
+    "job_company_employee_count": 81010,
+    "job_company_inferred_revenue": "$10B+",
+    "job_company_12mo_employee_growth_rate": 0.0012,
+    "job_company_total_funding_raised": 5011400000,
+    "job_last_changed": "2024-08-23",
+    "job_last_verified": "2025-12-01",
+    "job_start_date": "2024-06",
+    "job_summary": null,
+    "location_name": "charlotte, north carolina, united states",
+    "location_locality": "charlotte",
+    "location_metro": "charlotte, north carolina",
+    "location_region": "north carolina",
+    "location_country": "united states",
+    "location_continent": "north america",
+    "location_street_address": null,
+    "location_address_line_2": null,
+    "location_postal_code": null,
+    "location_geo": "35.16,-80.82",
+    "location_last_updated": "2025-12-01",
+    "linkedin_connections": 3941,
+    "inferred_salary": ">250,000",
+    "inferred_years_experience": 37,
+    "summary": "For more than three decades, I have established a deep knowledge of Honeywell\u2019s businesses, end markets, and customer needs as well as a deep connection to the company\u2019s Futureshapers. Honeywell is uniquely positioned for accelerated growth as the world\u2019s leading software-industrial, and I\u2019m honored and humbled to lead the company\u2019s next evolution of success as we work to solve the world\u2019s greatest challenges and shape the future of our planet.\n\nAs Honeywell\u2019s Chief Executive Officer, I am committed to delivering shareholders outstanding financial results, providing customers the latest solutions that solve the greatest challenges of their industries, and offering the nearly 100,000 Futureshapers that work at Honeywell a premier employee experience.",
+    "phone_numbers": [
+        "+18322523500"
+    ],
+    "emails": [
+        {
+            "address": "vimal.kapur@honeywell.com",
+            "type": "current_professional"
+        }
+    ],
+    "interests": [],
+    "skills": [
+        "automation",
+        "business development",
+        "business strategy",
+        "cross functional team leadership",
+        "energy",
+        "engineering",
+        "global business development",
+        "marketing strategy",
+        "mentoring",
+        "process automation",
+        "process control",
+        "process improvement",
+        "product development",
+        "product management",
+        "project management",
+        "sales management",
+        "six sigma",
+        "strategic leadership",
+        "strategic planning",
+        "strategy"
+    ],
+    "location_names": [
+        "charlotte, north carolina, united states",
+        "houston, texas, united states",
+        "west berkshire, england, united kingdom"
+    ],
+    "regions": [
+        "north carolina, united states",
+        "texas, united states",
+        "england, united kingdom"
+    ],
+    "countries": [
+        "united states",
+        "united kingdom"
+    ],
+    "street_addresses": [
+        {
+            "name": "west berkshire, england, united kingdom",
+            "locality": "west berkshire",
+            "region": "england",
+            "metro": null,
+            "country": "united kingdom",
+            "continent": "europe",
+            "street_address": "bracknell south",
+            "address_line_2": null,
+            "postal_code": null,
+            "geo": "51.40,-1.14"
+        }
+    ],
+    "experience": [
+        {
+            "company": {
+                "name": "honeywell",
+                "size": "10001+",
+                "id": "EkStmveB2JsoSmXxdD0lewcvBbrK",
+                "founded": null,
+                "industry": "electrical/electronic manufacturing",
+                "location": {
+                    "name": "charlotte, north carolina, united states",
+                    "locality": "charlotte",
+                    "region": "north carolina",
+                    "metro": "charlotte, north carolina",
+                    "country": "united states",
+                    "continent": "north america",
+                    "street_address": null,
+                    "address_line_2": null,
+                    "postal_code": "28202",
+                    "geo": "35.16,-80.82"
+                },
+                "linkedin_url": "linkedin.com/company/honeywell",
+                "linkedin_id": "1344",
+                "facebook_url": "facebook.com/honeywell",
+                "twitter_url": "twitter.com/honeywell",
+                "website": "honeywell.com",
+                "ticker": "hon",
+                "type": "public"
+            },
+            "location_names": [
+                "charlotte, north carolina, united states"
+            ],
+            "end_date": null,
+            "start_date": "2024-06",
+            "title": {
+                "name": "chairman and chief executive officer",
+                "class": "general_and_administrative",
+                "role": "operations",
+                "sub_role": "executive",
+                "levels": []
+            },
+            "is_primary": true,
+            "summary": null
+        },
+        {
+            "company": {
+                "name": "honeywell",
+                "size": "10001+",
+                "id": "EkStmveB2JsoSmXxdD0lewcvBbrK",
+                "founded": null,
+                "industry": "electrical/electronic manufacturing",
+                "location": {
+                    "name": "charlotte, north carolina, united states",
+                    "locality": "charlotte",
+                    "region": "north carolina",
+                    "metro": "charlotte, north carolina",
+                    "country": "united states",
+                    "continent": "north america",
+                    "street_address": null,
+                    "address_line_2": null,
+                    "postal_code": "28202",
+                    "geo": "35.16,-80.82"
+                },
+                "linkedin_url": "linkedin.com/company/honeywell",
+                "linkedin_id": "1344",
+                "facebook_url": "facebook.com/honeywell",
+                "twitter_url": "twitter.com/honeywell",
+                "website": "honeywell.com",
+                "ticker": "hon",
+                "type": "public"
+            },
+            "location_names": [
+                "charlotte, north carolina, united states"
+            ],
+            "end_date": "2024-06",
+            "start_date": "2023-06",
+            "title": {
+                "name": "chief executive officer",
+                "class": "general_and_administrative",
+                "role": "operations",
+                "sub_role": "executive",
+                "levels": [
+                    "cxo"
+                ]
+            },
+            "is_primary": false,
+            "summary": null
+        },
+        {
+            "company": {
+                "name": "honeywell",
+                "size": "10001+",
+                "id": "EkStmveB2JsoSmXxdD0lewcvBbrK",
+                "founded": null,
+                "industry": "electrical/electronic manufacturing",
+                "location": {
+                    "name": "charlotte, north carolina, united states",
+                    "locality": "charlotte",
+                    "region": "north carolina",
+                    "metro": "charlotte, north carolina",
+                    "country": "united states",
+                    "continent": "north america",
+                    "street_address": null,
+                    "address_line_2": null,
+                    "postal_code": "28202",
+                    "geo": "35.16,-80.82"
+                },
+                "linkedin_url": "linkedin.com/company/honeywell",
+                "linkedin_id": "1344",
+                "facebook_url": "facebook.com/honeywell",
+                "twitter_url": "twitter.com/honeywell",
+                "website": "honeywell.com",
+                "ticker": "hon",
+                "type": "public"
+            },
+            "location_names": [
+                "charlotte, north carolina, united states"
+            ],
+            "end_date": "2023-05",
+            "start_date": "2022-07",
+            "title": {
+                "name": "president and chief operating officer",
+                "class": "general_and_administrative",
+                "role": "operations",
+                "sub_role": "executive",
+                "levels": [
+                    "cxo"
+                ]
+            },
+            "is_primary": false,
+            "summary": null
+        },
+        {
+            "company": {
+                "name": "honeywell",
+                "size": "10001+",
+                "id": "EkStmveB2JsoSmXxdD0lewcvBbrK",
+                "founded": null,
+                "industry": "electrical/electronic manufacturing",
+                "location": {
+                    "name": "charlotte, north carolina, united states",
+                    "locality": "charlotte",
+                    "region": "north carolina",
+                    "metro": "charlotte, north carolina",
+                    "country": "united states",
+                    "continent": "north america",
+                    "street_address": null,
+                    "address_line_2": null,
+                    "postal_code": "28202",
+                    "geo": "35.16,-80.82"
+                },
+                "linkedin_url": "linkedin.com/company/honeywell",
+                "linkedin_id": "1344",
+                "facebook_url": "facebook.com/honeywell",
+                "twitter_url": "twitter.com/honeywell",
+                "website": "honeywell.com",
+                "ticker": "hon",
+                "type": "public"
+            },
+            "location_names": [
+                "houston, texas, united states",
+                "charlotte, north carolina, united states"
+            ],
+            "end_date": "2022-09",
+            "start_date": "2021-07",
+            "title": {
+                "name": "president & chief executive officer, performance materials & technologies",
+                "class": "general_and_administrative",
+                "role": "operations",
+                "sub_role": "executive",
+                "levels": [
+                    "cxo"
+                ]
+            },
+            "is_primary": false,
+            "summary": null
+        },
+        {
+            "company": {
+                "name": "honeywell",
+                "size": "10001+",
+                "id": "EkStmveB2JsoSmXxdD0lewcvBbrK",
+                "founded": null,
+                "industry": "electrical/electronic manufacturing",
+                "location": {
+                    "name": "charlotte, north carolina, united states",
+                    "locality": "charlotte",
+                    "region": "north carolina",
+                    "metro": "charlotte, north carolina",
+                    "country": "united states",
+                    "continent": "north america",
+                    "street_address": null,
+                    "address_line_2": null,
+                    "postal_code": "28202",
+                    "geo": "35.16,-80.82"
+                },
+                "linkedin_url": "linkedin.com/company/honeywell",
+                "linkedin_id": "1344",
+                "facebook_url": "facebook.com/honeywell",
+                "twitter_url": "twitter.com/honeywell",
+                "website": "honeywell.com",
+                "ticker": "hon",
+                "type": "public"
+            },
+            "location_names": [
+                "atlanta, georgia, united states",
+                "charlotte, north carolina, united states"
+            ],
+            "end_date": "2021-06",
+            "start_date": "2018-06",
+            "title": {
+                "name": "president & chief executive officer, honeywell building technologies",
+                "class": "general_and_administrative",
+                "role": "operations",
+                "sub_role": "executive",
+                "levels": [
+                    "cxo"
+                ]
+            },
+            "is_primary": false,
+            "summary": "President & CEO of Honeywell Building Technologies a leading Global provider of offerings improving operational excellence and customer experience in Building Industry. Our solutions improve energy efficiency, safety and security . Business serves very wide end users across all format of Buildings in Retail, Hospitality, Health Care, Commercial Office, Airports, Data Centers and many others. We serve our customers with Products, Software , Service and also deliver complete solutions ."
+        },
+        {
+            "company": {
+                "name": "honeywell",
+                "size": "10001+",
+                "id": "EkStmveB2JsoSmXxdD0lewcvBbrK",
+                "founded": null,
+                "industry": "electrical/electronic manufacturing",
+                "location": {
+                    "name": "charlotte, north carolina, united states",
+                    "locality": "charlotte",
+                    "region": "north carolina",
+                    "metro": "charlotte, north carolina",
+                    "country": "united states",
+                    "continent": "north america",
+                    "street_address": null,
+                    "address_line_2": null,
+                    "postal_code": "28202",
+                    "geo": "35.16,-80.82"
+                },
+                "linkedin_url": "linkedin.com/company/honeywell",
+                "linkedin_id": "1344",
+                "facebook_url": "facebook.com/honeywell",
+                "twitter_url": "twitter.com/honeywell",
+                "website": "honeywell.com",
+                "ticker": "hon",
+                "type": "public"
+            },
+            "location_names": [
+                "morristown, new jersey, united states",
+                "charlotte, north carolina, united states",
+                "houston, texas, united states"
+            ],
+            "end_date": "2018-06",
+            "start_date": "2014-06",
+            "title": {
+                "name": "president, honeywell process solutions",
+                "class": "general_and_administrative",
+                "role": "operations",
+                "sub_role": "executive",
+                "levels": [
+                    "cxo"
+                ]
+            },
+            "is_primary": false,
+            "summary": "President of Honeywell Process Solutions business a SBU of Performance Materials and Technologies Business Group in Honeywell. HPS is leading provider of Solutions, Services and Software for Process Industry since 1975. HPS has 5 business units all aligning with customer needs to provide Productivity, Safety, Reliability to optimize their plant and business operations ."
+        },
+        {
+            "company": {
+                "name": "honeywell",
+                "size": "10001+",
+                "id": "EkStmveB2JsoSmXxdD0lewcvBbrK",
+                "founded": null,
+                "industry": "electrical/electronic manufacturing",
+                "location": {
+                    "name": "charlotte, north carolina, united states",
+                    "locality": "charlotte",
+                    "region": "north carolina",
+                    "metro": "charlotte, north carolina",
+                    "country": "united states",
+                    "continent": "north america",
+                    "street_address": null,
+                    "address_line_2": null,
+                    "postal_code": "28202",
+                    "geo": "35.16,-80.82"
+                },
+                "linkedin_url": "linkedin.com/company/honeywell",
+                "linkedin_id": "1344",
+                "facebook_url": "facebook.com/honeywell",
+                "twitter_url": "twitter.com/honeywell",
+                "website": "honeywell.com",
+                "ticker": "hon",
+                "type": "public"
+            },
+            "location_names": [
+                "charlotte, north carolina, united states"
+            ],
+            "end_date": "2014-05",
+            "start_date": "1989-02",
+            "title": {
+                "name": "leadership positions of increasing responsibility",
+                "class": null,
+                "role": null,
+                "sub_role": null,
+                "levels": []
+            },
+            "is_primary": false,
+            "summary": null
+        }
+    ],
+    "education": [],
+    "profiles": [
+        {
+            "network": "linkedin",
+            "id": "46445482",
+            "url": "linkedin.com/in/vimalkapur",
+            "username": "vimalkapur"
+        },
+        {
+            "network": "linkedin",
+            "id": "46445482",
+            "url": "linkedin.com/in/vimal-kapur-20a67a13",
+            "username": "vimal-kapur-20a67a13"
+        }
+    ],
+    "certifications": [],
+    "languages": [],
+    "dataset_version": "32.2"
+}
+-------------------------------
