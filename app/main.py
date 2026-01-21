@@ -12,79 +12,39 @@ from app.factory import EnricherFactory
 
 load_dotenv() 
 
-app = FastAPI(title="Alumni Enrichment Factory API")
+app = FastAPI(title="Alumni Enrichment (Grok -> Search -> Apify)")
 
-# --- HELPER: Normalize Data for JSON Output ---
-def normalize_provider_data(data: Any) -> Dict[str, Any]:
-    """
-    Transforms raw API response into a standard format that includes 
-    ALL records found by the enricher.
-    """
-    if not data:
-        return {"status": "error", "message": "No data returned", "count": 0, "records": []}
-
-    # 1. Handle List Input (PDL typically returns this)
-    if isinstance(data, list):
-        if len(data) > 0 and isinstance(data[0], dict) and "error" in data[0]:
-            return {"status": "error", "message": data[0]['error'], "count": 0, "records": []}
-        
-        # TRANSFORM EVERY RECORD FOUND
-        records = [extract_fields(item) for item in data if isinstance(item, dict)]
-        return {
-            "status": "success",
-            "count": len(records),
-            "records": records
-        }
-
-    # 2. Handle Dictionary Input (Grok/Apollo)
-    elif isinstance(data, dict):
-        if "error" in data:
-            return {"status": "error", "message": data['error'], "count": 0, "records": []}
-        
-        # Pull from 'data' or 'records' keys if they exist, otherwise wrap the dict in a list
-        raw_list = data.get("data") or data.get("records") or [data]
-        records = [extract_fields(item) for item in raw_list if isinstance(item, dict)]
-        
-        return {
-            "status": "success",
-            "count": len(records),
-            "records": records
-        }
-    
-    return {"status": "error", "message": "Unknown data format", "count": 0, "records": []}
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 def extract_fields(record: Dict) -> Dict:
-    """
-    Standardizes fields across all providers.
-    Updated to match PDL's actual JSON keys.
-    """
-    # PDL uses 'skills' for tech stack. We'll take the top 10.
     skills = record.get('skills') or record.get('stack') or []
     if isinstance(skills, list):
         tech_string = ", ".join([str(s) for s in skills[:10]])
     else:
-        tech_string = str(skills)
-        
+        tech_string = str(skills) if skills else ""
+
+    loc = record.get('location_name') or record.get('location') or record.get('geo')
+    if isinstance(loc, dict):
+        loc = loc.get('name') or loc.get('country') or "N/A"
+
     return {
-        "full_name": record.get('full_name') or "N/A",
-        # PDL uses 'job_title'
-        "role": record.get('job_title') or record.get('role') or "N/A",
-        # PDL uses 'job_company_name'
+        "full_name": record.get('full_name') or record.get('fullName') or record.get('name') or "N/A",
+        "role": record.get('job_title') or record.get('role') or record.get('headline') or "N/A",
         "company": record.get('job_company_name') or record.get('company') or "N/A",
-        # PDL uses 'location_name'
-        "location": record.get('location_name') or record.get('location') or "N/A",
-        "linkedin": record.get('linkedin_url') or "N/A",
-        "summary": record.get('summary') or "N/A",
+        "location": str(loc) if loc else "N/A",
+        "linkedin": record.get('linkedin_url') or record.get('profileUrl') or record.get('url') or "N/A",
+        "summary": record.get('summary') or record.get('about') or "N/A",
         "tech_stack": tech_string
     }
 
 def normalize_provider_data(data: Any) -> List[Dict[str, Any]]:
-    """
-    Converts raw API response into a LIST of standard formats 
-    for the frontend. Returns all available matches.
-    """
     results = []
-
     if isinstance(data, list):
         for record in data:
             if isinstance(record, dict):
@@ -92,29 +52,26 @@ def normalize_provider_data(data: Any) -> List[Dict[str, Any]]:
                     results.append({"status": "error", "message": record['error']})
                 else:
                     results.append(extract_fields(record))
-
     elif isinstance(data, dict):
         if "error" in data:
             results.append({"status": "error", "message": data['error']})
         else:
-            records = data.get("records", [])
-            if not records:
-                results.append(extract_fields(data))
-            else:
+            records = data.get("records") or data.get("data")
+            if records and isinstance(records, list):
                 for record in records:
                     results.append(extract_fields(record))
+            else:
+                results.append(extract_fields(data))
     
     if not results:
-        return [{"status": "error", "message": "No records found"}]
-        
+        return [{"status": "neutral", "message": "No matching records found"}]
     return results
 
 @app.post("/enrich")
 async def enrich_json(file: UploadFile = File(...)) -> List[Dict[str, Any]]:
     try:
         grok = EnricherFactory.get_enricher("grok")
-        pdl = EnricherFactory.get_enricher("pdl") 
-        apollo = EnricherFactory.get_enricher("apollo")      
+        apify = EnricherFactory.get_enricher("apify")
     except ValueError as e:
         raise HTTPException(status_code=400, detail=f"Config Error: {str(e)}")
 
@@ -122,22 +79,44 @@ async def enrich_json(file: UploadFile = File(...)) -> List[Dict[str, Any]]:
         raise HTTPException(status_code=400, detail="Invalid file. Please upload CSV.")
     
     content = await file.read()
-    df = pd.read_csv(io.BytesIO(content))
-    rows = df.to_dict(orient="records")
+    try:
+        df = pd.read_csv(io.BytesIO(content))
+    except Exception:
+        raise HTTPException(status_code=400, detail="Could not parse CSV file.")
     
+    rows = df.to_dict(orient="records")
     final_response = []
     
     for row in rows:
         full_name = f"{row.get('First_Name', '')} {row.get('Last_Name', '')}".strip()
         if not full_name:
             full_name = row.get('Name', 'Unknown Alumni')
-        grok_res, pdl_res, apollo_res = await asyncio.gather(
-            grok.enrich_profile(row),
-            pdl.enrich_profile(row),
-            apollo.enrich_profile(row),
-            return_exceptions=True # Prevents one error from stopping everything
-        )
+            
+        grok_raw = await grok.enrich_profile(row)
+        grok_normalized = normalize_provider_data(grok_raw)
         
+        found_url = row.get("linkedin_url")
+        
+        if not found_url and grok_normalized and grok_normalized[0].get("status") != "error":
+            for match in grok_normalized:
+                url = match.get("linkedin")
+                if url and "linkedin.com/in" in str(url):
+                    found_url = url
+                    break
+        
+        if not found_url:
+            company_context = row.get('Company') or row.get('original_company') or "Thapar Institute"
+            print(f"⚠️ URL missing for {full_name}. Searching Apify...")
+            found_url = await apify.find_profile_url(full_name, company_context)
+        
+        apify_raw = None
+        if found_url:
+            print(f"✅ Found URL for {full_name}: {found_url}. Verifying...")
+            apify_raw = await apify.enrich_profile(row, url_override=found_url)
+        else:
+            print(f"❌ Failed to find URL for {full_name} even after search.")
+            apify_raw = {"error": "Skipped: Could not find LinkedIn URL via Grok or Apify Search."}
+
         alumni_card = {
             "meta": {
                 "id": row.get("Alumni_ID", "N/A"),
@@ -146,9 +125,8 @@ async def enrich_json(file: UploadFile = File(...)) -> List[Dict[str, Any]]:
                 "original_company": row.get("Company", "N/A")
             },
             "enrichment": {
-                "Grok": normalize_provider_data(grok_res),
-                "PeopleDataLabs": normalize_provider_data(pdl_res),
-                "Apollo": normalize_provider_data(apollo_res)
+                "Grok": grok_normalized,
+                "Apify": normalize_provider_data(apify_raw)
             }
         }
         
@@ -161,7 +139,3 @@ handler = Mangum(app)
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)
-
-
-#updated code
-

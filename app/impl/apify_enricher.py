@@ -1,4 +1,3 @@
-
 import os
 import json
 import asyncio
@@ -11,25 +10,60 @@ load_dotenv()
 
 class ApifyEnricher(BaseEnricher):
     def __init__(self):
-        # Using APIFY_API_KEY to match the naming convention of your other enrichers
         self.api_key = os.getenv("APIFY_API_KEY") 
-        self.actor_id = "anchor/linkedin-profile-enrichment"
+        self.scraper_actor_id = "anchor/linkedin-profile-enrichment"
+        self.search_actor_id = "apify/google-search-scraper"
         
         if not self.api_key:
             print("Warning: APIFY_API_KEY is missing in .env file.")
         
         self.client = ApifyClient(self.api_key)
 
-    async def enrich_profile(self, row: Dict[str, Any]) -> List[Dict[str, Any]]:
+    async def find_profile_url(self, name: str, company: str) -> str:
         """
-        Generic enricher: Extracts LinkedIn URL from input row, 
-        queries Apify, prints the full JSON, and returns the list of results.
+        Searches Google for 'site:linkedin.com/in {Name} {Company}' 
+        to find the correct LinkedIn URL.
         """
-        # Capture the LinkedIn URL from common naming variations
-        linkedin_url = row.get("linkedin_url") or row.get("Linkedin_URL") or row.get("url")
+        query = f"site:linkedin.com/in {name} {company}"
+        print(f"🔎 Apify Searching Google for: {query}...")
+
+        run_input = {
+            "queries": query, 
+            "maxPagesPerQuery": 1,
+            "resultsPerPage": 1,
+            "countryCode": "in" 
+        }
+        
+        try:
+            run = await asyncio.to_thread(
+                self.client.actor(self.search_actor_id).call, 
+                run_input=run_input
+            )
+            
+            dataset_items = self.client.dataset(run["defaultDatasetId"]).list_items().items
+            
+            if dataset_items:
+                for item in dataset_items:
+                    organic_results = item.get("organicResults", [])
+                    if organic_results:
+                        first_url = organic_results[0].get("url")
+                        if "linkedin.com/in" in first_url:
+                            return first_url
+            
+            return None
+
+        except Exception as e:
+            print(f"❌ Apify Search Error: {e}")
+            return None
+
+    async def enrich_profile(self, row: Dict[str, Any], url_override: str = None) -> List[Dict[str, Any]]:
+        """
+        Scrapes a specific LinkedIn URL.
+        """
+        linkedin_url = url_override or row.get("linkedin_url") or row.get("Linkedin_URL") or row.get("url")
 
         if not linkedin_url:
-            return [{"error": "No LinkedIn URL provided", "found": False}]
+            return [{"error": "No LinkedIn URL provided (Search failed)", "found": False}]
 
         run_input = {
             "startUrls": [
@@ -38,20 +72,12 @@ class ApifyEnricher(BaseEnricher):
         }
 
         try:
-            # Running the blocking SDK call in a separate thread to keep the loop responsive
+            print(f"🕷️ Apify Scraping URL: {linkedin_url}...")
             run = await asyncio.to_thread(
-                self.client.actor(self.actor_id).call, 
+                self.client.actor(self.scraper_actor_id).call, 
                 run_input=run_input
             )
-
-            # Fetch the items from the resulting dataset
             dataset_items = self.client.dataset(run["defaultDatasetId"]).list_items().items
-            
-            # Print to console for debugging/logging
-            print(f"\n--- APIFY RAW DATA RECEIVED FOR: {linkedin_url} ---")
-            print(json.dumps(dataset_items, indent=4))
-            print("--- END OF RAW DATA ---\n")
-
             return dataset_items
 
         except Exception as e:

@@ -6,3 +6,4 @@ httpx
 mangum
 pandas
 streamlit
+apify-client
