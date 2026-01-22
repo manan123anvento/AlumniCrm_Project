@@ -7,3 +7,4 @@ mangum
 pandas
 streamlit
 apify-client
+sqlalchemy

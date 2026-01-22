@@ -28,6 +28,7 @@ class ApifyEnricher(BaseEnricher):
         print(f"🔎 Apify Searching Google for: {query}...")
 
         run_input = {
+            # FIX: 'queries' must be a single string for this actor
             "queries": query, 
             "maxPagesPerQuery": 1,
             "resultsPerPage": 1,
@@ -35,11 +36,13 @@ class ApifyEnricher(BaseEnricher):
         }
         
         try:
+            # Run Google Search Actor
             run = await asyncio.to_thread(
                 self.client.actor(self.search_actor_id).call, 
                 run_input=run_input
             )
             
+            # Fetch results
             dataset_items = self.client.dataset(run["defaultDatasetId"]).list_items().items
             
             if dataset_items:
@@ -49,7 +52,6 @@ class ApifyEnricher(BaseEnricher):
                         first_url = organic_results[0].get("url")
                         if "linkedin.com/in" in first_url:
                             return first_url
-            
             return None
 
         except Exception as e:

@@ -1,18 +1,23 @@
 import pandas as pd
 import io
 import asyncio
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException, Depends
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Dict, Any
 from dotenv import load_dotenv
 from mangum import Mangum
+from sqlalchemy.orm import Session
 
+from app.database import engine, SessionLocal, Base, get_db
+from app.models import Alumni
 from app.factory import EnricherFactory
 
 load_dotenv() 
 
-app = FastAPI(title="Alumni Enrichment (Grok -> Search -> Apify)")
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(title="Alumni Enrichment (Grok -> Apify)")
 
 app.add_middleware(
     CORSMiddleware,
@@ -67,8 +72,12 @@ def normalize_provider_data(data: Any) -> List[Dict[str, Any]]:
         return [{"status": "neutral", "message": "No matching records found"}]
     return results
 
+# --- MAIN ENDPOINT ---
 @app.post("/enrich")
-async def enrich_json(file: UploadFile = File(...)) -> List[Dict[str, Any]]:
+async def enrich_json(
+    file: UploadFile = File(...), 
+    db: Session = Depends(get_db)
+) -> List[Dict[str, Any]]:
     try:
         grok = EnricherFactory.get_enricher("grok")
         apify = EnricherFactory.get_enricher("apify")
@@ -92,11 +101,12 @@ async def enrich_json(file: UploadFile = File(...)) -> List[Dict[str, Any]]:
         if not full_name:
             full_name = row.get('Name', 'Unknown Alumni')
             
+        # 1. Grok (Orchestrator)
         grok_raw = await grok.enrich_profile(row)
         grok_normalized = normalize_provider_data(grok_raw)
         
+        # 2. Logic: Find URL
         found_url = row.get("linkedin_url")
-        
         if not found_url and grok_normalized and grok_normalized[0].get("status") != "error":
             for match in grok_normalized:
                 url = match.get("linkedin")
@@ -104,11 +114,13 @@ async def enrich_json(file: UploadFile = File(...)) -> List[Dict[str, Any]]:
                     found_url = url
                     break
         
+        # 3. Fallback Search
         if not found_url:
-            company_context = row.get('Company') or row.get('original_company') or "Thapar Institute"
+            company = row.get('Company') or row.get('original_company') or "Thapar Institute"
             print(f"⚠️ URL missing for {full_name}. Searching Apify...")
-            found_url = await apify.find_profile_url(full_name, company_context)
+            found_url = await apify.find_profile_url(full_name, company)
         
+        # 4. Apify (Verifier)
         apify_raw = None
         if found_url:
             print(f"✅ Found URL for {full_name}: {found_url}. Verifying...")
@@ -117,16 +129,48 @@ async def enrich_json(file: UploadFile = File(...)) -> List[Dict[str, Any]]:
             print(f"❌ Failed to find URL for {full_name} even after search.")
             apify_raw = {"error": "Skipped: Could not find LinkedIn URL via Grok or Apify Search."}
 
+        apify_normalized = normalize_provider_data(apify_raw)
+
+        # 5. Database Save
+        best_match = {}
+        if apify_normalized and apify_normalized[0].get("status") != "error":
+            best_match = apify_normalized[0]
+        elif grok_normalized and grok_normalized[0].get("status") != "error":
+            best_match = grok_normalized[0]
+        
+        db_alumni = Alumni(
+            alumni_id=str(row.get("Alumni_ID", "N/A")),
+            full_name=full_name,
+            grad_year=str(row.get("Grad_Year", "N/A")),
+            original_company=str(row.get("Company", "N/A")),
+            
+            current_role=best_match.get("role"),
+            current_company=best_match.get("company"),
+            current_location=best_match.get("location"),
+            linkedin_url=found_url or best_match.get("linkedin"),
+            
+            raw_enrichment_data={
+                "Grok": grok_normalized,
+                "Apify": apify_normalized
+            }
+        )
+        
+        db.add(db_alumni)
+        db.commit()
+        db.refresh(db_alumni)
+
+        # 6. Response
         alumni_card = {
             "meta": {
                 "id": row.get("Alumni_ID", "N/A"),
+                "db_id": db_alumni.id,
                 "name": full_name,
                 "grad_year": row.get("Grad_Year", "N/A"),
                 "original_company": row.get("Company", "N/A")
             },
             "enrichment": {
                 "Grok": grok_normalized,
-                "Apify": normalize_provider_data(apify_raw)
+                "Apify": apify_normalized
             }
         }
         
