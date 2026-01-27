@@ -104,6 +104,7 @@ class GrokEnricher(BaseEnricher):
     def __init__(self):
         self.api_key = os.getenv("OPENROUTER_API_KEY")
         self.model = "x-ai/grok-4.1-fast" 
+        
         self.base_url = "https://openrouter.ai/api/v1/chat/completions"
 
     def _clean_json(self, text: str) -> str:
